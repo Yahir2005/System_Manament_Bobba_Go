@@ -1,15 +1,23 @@
-import { Injectable, inject, signal } from '@angular/core';
+import { Injectable, computed, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { Observable, tap } from 'rxjs';
-import { AuthResponse, LoginCredentials, User } from '../models/auth.model';
+import { environment } from '../../../../environments/environment';
+import {
+  AuthResponse,
+  ClientProfileSummary,
+  ClientRegisterPayload,
+  ClientRegisterResponse,
+  LoginCredentials,
+  User
+} from '../models/auth.model';
 
 /**
  * ============================================================================
- * SERVICIO DE AUTENTICACIÓN (service-auth.ts) - Basado en Inventario_Travelnet
+ * SERVICIO DE AUTENTICACIÓN (service-auth.ts) — BOBBA GO TL
  * ============================================================================
- * Gestiona el login, almacenamiento seguro del token JWT en localStorage,
- * validación de expiración y estado de la sesión actual.
+ * Gestiona autenticación separada de personal (/api/auth) y clientes (/api/client-auth),
+ * estado reactivo con Angular Signals para modo Zoneless.
  */
 @Injectable({
   providedIn: 'root'
@@ -17,29 +25,78 @@ import { AuthResponse, LoginCredentials, User } from '../models/auth.model';
 export class AuthService {
   private http = inject(HttpClient);
   private router = inject(Router);
-  private apiUrl = 'http://localhost:3000/api/auth';
+  private staffApiUrl = `${environment.apiUrl}/auth`;
+  private clientApiUrl = `${environment.apiUrl}/client-auth`;
 
   // Señal reactiva para el usuario conectado actualmente
   readonly currentUser = signal<User | null>(this.getStoredUser());
 
-  /** Envía credenciales al servidor y almacena token y datos del usuario */
+  readonly isLoggedIn = computed(() => this.currentUser() !== null && this.estaAutenticado());
+  readonly isAdminSignal = computed(() => {
+    const u = this.currentUser();
+    return Boolean(u && (u.role?.name === 'administrator' || Number(u.id_role) === 1));
+  });
+  readonly isEmployeeSignal = computed(() => {
+    const u = this.currentUser();
+    return Boolean(u && (u.role?.name === 'employee' || Number(u.id_role) === 2));
+  });
+  readonly isStaffSignal = computed(() => this.isAdminSignal() || this.isEmployeeSignal());
+  readonly isClientSignal = computed(() => {
+    const u = this.currentUser();
+    return Boolean(u && (u.role?.name === 'client' || Number(u.id_role) === 3));
+  });
+
+  /** Login exclusivo para personal (administrator / employee) */
   login(credentials: LoginCredentials): Observable<AuthResponse> {
-    return this.http.post<AuthResponse>(`${this.apiUrl}/login`, credentials).pipe(
-      tap((res) => {
-        if (res && res.token) {
-          const user = this.normalizeUser(res.user);
-          localStorage.setItem('token', res.token);
-          localStorage.setItem('user', JSON.stringify(user));
-          this.currentUser.set(user);
-        }
-      })
+    return this.http.post<AuthResponse>(`${this.staffApiUrl}/login`, credentials).pipe(
+      tap((res) => this.persistSession(res))
     );
   }
 
-  /**
-   * Comprueba si existe un token JWT válido y no expirado en localStorage
-   * (Misma lógica de validación de payload base64 de TravelNet)
-   */
+  /** Login exclusivo para clientes */
+  clientLogin(credentials: LoginCredentials): Observable<AuthResponse> {
+    return this.http.post<AuthResponse>(`${this.clientApiUrl}/login`, credentials).pipe(
+      tap((res) => this.persistSession(res))
+    );
+  }
+
+  /** Registro de nuevo cliente con verificación de correo */
+  clientRegister(payload: ClientRegisterPayload): Observable<ClientRegisterResponse> {
+    return this.http.post<ClientRegisterResponse>(`${this.clientApiUrl}/register`, payload);
+  }
+
+  /** Verifica el correo electrónico del cliente mediante POST con token en el body */
+  verifyClientEmail(token: string): Observable<{ message: string; email?: string }> {
+    return this.http.post<{ message: string; email?: string }>(
+      `${this.clientApiUrl}/verify-email`,
+      { token }
+    );
+  }
+
+  /** Reenvía correo de verificación para un cliente */
+  resendVerificationEmail(email: string): Observable<{ message: string }> {
+    return this.http.post<{ message: string }>(`${this.clientApiUrl}/resend-verification`, { email });
+  }
+
+  private persistSession(res: AuthResponse): void {
+    if (res && res.token) {
+      const user = this.normalizeUser(res.user);
+      localStorage.setItem('token', res.token);
+      localStorage.setItem('user', JSON.stringify(user));
+      this.currentUser.set(user);
+    }
+  }
+
+  /** Actualiza el resumen de puntos/nivel del cliente en el estado local */
+  updateClientProfileSummary(profile: ClientProfileSummary): void {
+    const current = this.currentUser();
+    if (!current) return;
+    const updated: User = { ...current, profile };
+    localStorage.setItem('user', JSON.stringify(updated));
+    this.currentUser.set(updated);
+  }
+
+  /** Comprueba si existe un token JWT válido y no expirado en localStorage */
   estaAutenticado(): boolean {
     const token = localStorage.getItem('token');
     if (!token) return false;
@@ -63,15 +120,15 @@ export class AuthService {
     }
   }
 
-  /** Alias para compatibilidad */
   isAuthenticated(): boolean {
     return this.estaAutenticado();
   }
 
-  /** Cierra la sesión activa y redirige al login */
-  logout(): void {
+  /** Cierra la sesión activa y redirige según tipo de usuario */
+  logout(redirectTo?: string): void {
+    const wasClient = this.isClient();
     this.cerrarSesionLocal();
-    this.router.navigate(['/auth/login']);
+    this.router.navigate([redirectTo || (wasClient ? '/menu' : '/auth/login')]);
   }
 
   private cerrarSesionLocal(): void {
@@ -80,7 +137,6 @@ export class AuthService {
     this.currentUser.set(null);
   }
 
-  /** Obtiene los datos del usuario almacenados */
   getStoredUser(): User | null {
     const raw = localStorage.getItem('user');
     if (!raw) return null;
@@ -92,20 +148,18 @@ export class AuthService {
     }
   }
 
-  /** Retorna el usuario activo */
   getCurrentUser(): User | null {
     const u = this.currentUser() || this.getStoredUser();
     return u ? this.normalizeUser(u) : null;
   }
 
-  /** Normaliza el campo role para que siempre tenga el formato { id_role, name } */
   private normalizeUser(user: any): User {
     if (!user) return user;
     if (typeof user.role === 'string') {
       return {
         ...user,
         role: {
-          id_role: user.id_role,
+          id_role: Number(user.id_role),
           name: user.role
         }
       };
@@ -113,18 +167,26 @@ export class AuthService {
     return user as User;
   }
 
-  /** Determina si el usuario tiene rol de administrador */
   isAdmin(): boolean {
     const u = this.getCurrentUser();
     if (!u) return false;
-    return u.role?.name === 'administrator' || u.id_role === 1;
+    return u.role?.name === 'administrator' || Number(u.id_role) === 1;
   }
 
-  /** Determina si el usuario es empleado */
   isEmployee(): boolean {
     const u = this.getCurrentUser();
     if (!u) return false;
-    return u.role?.name === 'employee' || u.id_role === 2;
+    return u.role?.name === 'employee' || Number(u.id_role) === 2;
+  }
+
+  isStaff(): boolean {
+    return this.isAdmin() || this.isEmployee();
+  }
+
+  isClient(): boolean {
+    const u = this.getCurrentUser();
+    if (!u) return false;
+    return u.role?.name === 'client' || Number(u.id_role) === 3;
   }
 }
 

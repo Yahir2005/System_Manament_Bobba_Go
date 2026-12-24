@@ -2,17 +2,15 @@ import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { catchError, throwError } from 'rxjs';
+import { AuthService } from '../../features/auth/service/service-auth';
 
 /**
- * ============================================================================
- * INTERCEPTOR HTTP DE AUTENTICACIÓN (auth.interceptor.ts)
- * ============================================================================
- * Basado en la implementación de Inventario_Travelnet:
- * 1. Lee el token JWT guardado en localStorage y lo añade a la cabecera Authorization.
- * 2. Si recibe 401 Unauthorized, redirige automáticamente a /auth/login.
+ * Interceptor HTTP de autenticación JWT.
+ * Añade Authorization: Bearer <token> y maneja 401 según tipo de sesión.
  */
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const router = inject(Router);
+  const authService = inject(AuthService);
   const token = localStorage.getItem('token');
 
   const clonedReq = token
@@ -21,12 +19,19 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
       })
     : req;
 
+  const isPublicAuthUrl =
+    req.url.includes('/api/auth/login') ||
+    req.url.includes('/api/client-auth/') ||
+    req.url.includes('/api/banners/active');
+
   return next(clonedReq).pipe(
     catchError((err: HttpErrorResponse) => {
-      if (err.status === 401 && !req.url.includes('/api/auth/login')) {
+      if (err.status === 401 && !isPublicAuthUrl) {
+        const wasClient = authService.isClient();
         localStorage.removeItem('token');
         localStorage.removeItem('user');
-        router.navigate(['/auth/login']);
+        authService.currentUser.set(null);
+        router.navigate([wasClient ? '/cliente/login' : '/auth/login']);
       }
       return throwError(() => err);
     })

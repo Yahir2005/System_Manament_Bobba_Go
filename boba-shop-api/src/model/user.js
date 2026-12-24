@@ -23,7 +23,7 @@ const Usuario = {
     /** Busca un usuario por ID */
     findByPk: async (id) => {
         const rows = await pool.query(
-            `SELECT u.id_user, u.id_role, r.name AS role, u.name, u.email, u.is_active, u.created_at
+            `SELECT u.id_user, u.id_role, r.name AS role, u.name, u.email, u.phone, u.birth_date, u.email_verified, u.is_active, u.created_at
              FROM users u
              INNER JOIN roles r ON u.id_role = r.id_role
              WHERE u.id_user = ?`,
@@ -32,14 +32,14 @@ const Usuario = {
         return rows.length > 0 ? rows[0] : null;
     },
 
-    /** Busca un usuario por Email */
+    /** Busca un usuario por Email o Nombre de usuario */
     findByEmail: async (email) => {
         const rows = await pool.query(
-            `SELECT u.id_user, u.id_role, r.name AS role, u.name, u.email, u.password_hash, u.is_active, u.created_at
+            `SELECT u.id_user, u.id_role, r.name AS role, u.name, u.email, u.phone, u.birth_date, u.email_verified, u.password_hash, u.is_active, u.created_at
              FROM users u
              INNER JOIN roles r ON u.id_role = r.id_role
-             WHERE u.email = ?`,
-            [email]
+             WHERE u.email = ? OR u.name = ?`,
+            [email, email]
         );
         return rows.length > 0 ? rows[0] : null;
     },
@@ -64,8 +64,8 @@ const Usuario = {
 
         const hash = bcrypt.hashSync(passwordToHash, SALT_ROUNDS);
         const result = await pool.query(
-            `INSERT INTO users (id_role, name, email, password_hash, is_active)
-             VALUES (?, ?, ?, ?, ?)`,
+            `INSERT INTO users (id_role, name, email, password_hash, email_verified, is_active)
+             VALUES (?, ?, ?, ?, TRUE, ?)`,
             [
                 data.id_role || 2, // 2: employee por defecto
                 data.name || data.Nombre,
@@ -76,6 +76,15 @@ const Usuario = {
         );
 
         return await Usuario.findByPk(Number(result.insertId));
+    },
+
+    /** Actualiza el estado activo / dado de baja de un usuario */
+    updateStatus: async (id_user, is_active) => {
+        await pool.query(
+            'UPDATE users SET is_active = ? WHERE id_user = ?',
+            [is_active ? 1 : 0, Number(id_user)]
+        );
+        return await Usuario.findByPk(Number(id_user));
     },
 
     /**

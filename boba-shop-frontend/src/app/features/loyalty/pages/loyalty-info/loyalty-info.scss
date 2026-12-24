@@ -1,0 +1,133 @@
+.loyalty-hero {
+  background: linear-gradient(155deg, #1C1917 0%, #2B4833 65%, #3E6B48 100%);
+  border-bottom: 1px solid var(--border-subtle);
+
+  h1 {
+    color: #FAF7F2;
+  }
+}
+
+.step-icon {
+  width: 54px;
+  height: 54px;
+  border-radius: 14px;
+  background: var(--japandi-bamboo-soft);
+  color: var(--color-accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.45rem;
+}
+
+.loyalty-card-preview {
+  border-radius: 18px;
+  padding: 20px;
+  min-height: 168px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 12px 26px rgba(28, 25, 23, 0.14);
+  transition-property: transform;
+  transition-duration: 180ms;
+  transition-timing-function: ease-out;
+
+  .brand-mini {
+    font-family: var(--font-display);
+    font-size: 0.7rem;
+    font-weight: 700;
+    opacity: 0.85;
+  }
+
+  .tier-title {
+    font-family: var(--font-display);
+    font-size: 1.4rem;
+    font-weight: 800;
+  }
+
+  .mult-badge {
+    font-size: 0.78rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    padding: 4px 10px;
+    border-radius: var(--radius-pill);
+    background: rgba(255, 255, 255, 0.18);
+  }
+
+  .meta-label {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    opacity: 0.8;
+  }
+
+  .meta-value {
+    font-family: var(--font-display);
+    font-size: 1.05rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@media (hover: hover) {
+  .loyalty-card-preview:hover {
+    transform: translateY(-4px);
+  }
+}
+
+/* 1. Madera */
+.tier-madera {
+  background:
+    repeating-linear-gradient(
+      115deg,
+      rgba(250, 236, 218, 0.055) 0px,
+      rgba(250, 236, 218, 0.055) 2px,
+      transparent 2px,
+      transparent 10px
+    ),
+    linear-gradient(135deg, #4B2E1B 0%, #7C4F2F 50%, #3E2414 100%);
+  color: #FAF3E8;
+  border: 1px solid rgba(236, 209, 178, 0.35);
+}
+
+/* 2. Bambú */
+.tier-bambu {
+  background:
+    radial-gradient(circle at 86% 16%, rgba(226, 203, 145, 0.24), transparent 52%),
+    linear-gradient(135deg, #213D29 0%, #3E6B48 52%, #284C32 100%);
+  color: #F4FAF5;
+  border: 1px solid rgba(224, 204, 152, 0.42);
+}
+
+/* 3. Plata */
+.tier-plata {
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.09) 0px,
+      rgba(255, 255, 255, 0.09) 1px,
+      transparent 1px,
+      transparent 4px
+    ),
+    linear-gradient(135deg, #767E86 0%, #D3D8DD 44%, #9AA2AA 74%, #E6EAEE 100%);
+  color: #1C1917;
+  border: 1px solid rgba(255, 255, 255, 0.78);
+
+  .mult-badge {
+    background: rgba(28, 25, 23, 0.12);
+  }
+}
+
+/* 4. Dorado: Negro tinta y oro champagne */
+.tier-dorado {
+  background:
+    radial-gradient(circle at 86% 16%, rgba(230, 198, 122, 0.24), transparent 52%),
+    linear-gradient(135deg, #11100E 0%, #241F1A 48%, #161411 100%);
+  color: #F3DFAA;
+  border: 1px solid rgba(226, 194, 117, 0.65);
+
+  .mult-badge {
+    background: linear-gradient(135deg, #D5B367 0%, #F3DFAA 100%);
+    color: #1C1917;
+  }
+}

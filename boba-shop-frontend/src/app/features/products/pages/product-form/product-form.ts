@@ -43,7 +43,8 @@ export class ProductForm implements OnInit {
       id_category: ['', [Validators.required]],
       name: ['', [Validators.required, Validators.maxLength(120)]],
       description: [''],
-      precio: [null, [Validators.required, Validators.min(0.01)]]
+      precio: [null, [Validators.required, Validators.min(0.01)]],
+      points_cost: [null, [Validators.min(1)]]
     });
   }
 
@@ -68,7 +69,8 @@ export class ProductForm implements OnInit {
           id_category: product.id_category,
           name: product.name,
           description: product.description || '',
-          precio: product.price
+          precio: product.price,
+          points_cost: product.points_cost ?? null
         });
         if (product.image_url) {
           this.previewUrl.set(product.image_url);
@@ -161,6 +163,8 @@ export class ProductForm implements OnInit {
     formData.append('name', this.productForm.get('name')?.value);
     formData.append('description', this.productForm.get('description')?.value || '');
     formData.append('price', String(this.productForm.get('precio')?.value));
+    const pointsCost = this.productForm.get('points_cost')?.value;
+    formData.append('points_cost', pointsCost !== null && pointsCost !== '' ? String(pointsCost) : '');
 
     if (this.selectedFile) {
       formData.append('image', this.selectedFile);

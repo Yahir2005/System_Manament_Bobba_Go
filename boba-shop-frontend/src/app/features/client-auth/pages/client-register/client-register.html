@@ -1,0 +1,143 @@
+<div class="client-auth-wrapper d-flex align-items-center justify-content-center py-5">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-12 col-sm-10 col-md-8 col-lg-6">
+        <div class="card shadow-lg border-0 rounded-4 overflow-hidden">
+          <div class="card-header client-header text-white text-center py-4 border-0">
+            <i class="bi bi-stars display-5 mb-2 d-block"></i>
+            <h3 class="fw-bold mb-1">Únete a BOBBA GO TL</h3>
+            <p class="small mb-0 opacity-75">Crea tu tarjeta digital y acumula puntos en cada visita</p>
+          </div>
+
+          <div class="card-body p-4 p-md-5">
+            @if (successMessage()) {
+              <div class="text-center py-3">
+                <i class="bi bi-envelope-check-fill text-success display-3 mb-3 d-block"></i>
+                <h4 class="fw-bold mb-2">¡Cuenta creada!</h4>
+                <p class="text-muted mb-4">{{ successMessage() }}</p>
+                <a routerLink="/cliente/login" class="btn btn-dark px-4 fw-semibold">
+                  Ir a Iniciar Sesión
+                </a>
+              </div>
+            } @else {
+              @if (errorMessage()) {
+                <div class="alert alert-danger py-2 small" role="alert">
+                  <i class="bi bi-exclamation-circle-fill me-2"></i>{{ errorMessage() }}
+                </div>
+              }
+
+              <form (ngSubmit)="onSubmit()">
+                <div class="mb-3">
+                  <label for="regName" class="form-label fw-semibold small text-muted">Nombre completo *</label>
+                  <input
+                    id="regName"
+                    type="text"
+                    name="name"
+                    class="form-control"
+                    [ngModel]="name()"
+                    (ngModelChange)="name.set($event)"
+                    placeholder="Ej. Ana López"
+                    required
+                  />
+                </div>
+
+                <div class="mb-3">
+                  <label for="regEmail" class="form-label fw-semibold small text-muted">Correo electrónico *</label>
+                  <input
+                    id="regEmail"
+                    type="email"
+                    name="email"
+                    class="form-control"
+                    [ngModel]="email()"
+                    (ngModelChange)="email.set($event)"
+                    placeholder="tu@correo.com"
+                    required
+                    autocomplete="email"
+                  />
+                </div>
+
+                <div class="row g-3 mb-3">
+                  <div class="col-md-6">
+                    <label for="regPhone" class="form-label fw-semibold small text-muted">Teléfono (opcional)</label>
+                    <input
+                      id="regPhone"
+                      type="tel"
+                      name="phone"
+                      class="form-control"
+                      [ngModel]="phone()"
+                      (ngModelChange)="phone.set($event)"
+                      placeholder="10 dígitos"
+                    />
+                  </div>
+                  <div class="col-md-6">
+                    <label for="regBirth" class="form-label fw-semibold small text-muted">Fecha de nacimiento</label>
+                    <input
+                      id="regBirth"
+                      type="date"
+                      name="birthDate"
+                      class="form-control"
+                      [ngModel]="birthDate()"
+                      (ngModelChange)="birthDate.set($event)"
+                    />
+                  </div>
+                </div>
+
+                <div class="row g-3 mb-4">
+                  <div class="col-md-6">
+                    <label for="regPass" class="form-label fw-semibold small text-muted">Contraseña *</label>
+                    <input
+                      id="regPass"
+                      type="password"
+                      name="password"
+                      class="form-control"
+                      [ngModel]="password()"
+                      (ngModelChange)="password.set($event)"
+                      placeholder="Mínimo 6 caracteres"
+                      required
+                      autocomplete="new-password"
+                    />
+                  </div>
+                  <div class="col-md-6">
+                    <label for="regPassConfirm" class="form-label fw-semibold small text-muted">Confirmar contraseña *</label>
+                    <input
+                      id="regPassConfirm"
+                      type="password"
+                      name="confirmPassword"
+                      class="form-control"
+                      [ngModel]="confirmPassword()"
+                      (ngModelChange)="confirmPassword.set($event)"
+                      placeholder="Repite tu contraseña"
+                      required
+                      autocomplete="new-password"
+                    />
+                  </div>
+                </div>
+
+                <div class="d-grid mb-3">
+                  <button type="submit" class="btn btn-dark btn-lg fw-semibold" [disabled]="isSubmitting()">
+                    @if (isSubmitting()) {
+                      <span class="spinner-border spinner-border-sm me-2"></span>Creando cuenta...
+                    } @else {
+                      Crear Mi Cuenta
+                    }
+                  </button>
+                </div>
+              </form>
+
+              <hr class="my-4" />
+              <div class="text-center small">
+                <p class="mb-2 text-muted">
+                  ¿Ya tienes cuenta?
+                  <a routerLink="/cliente/login" class="fw-semibold text-decoration-none">Iniciar Sesión</a>
+                </p>
+                <a routerLink="/lealtad/info" class="text-muted text-decoration-none">
+                  Conoce los niveles y beneficios
+                </a>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

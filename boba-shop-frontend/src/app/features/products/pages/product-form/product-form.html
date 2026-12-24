@@ -63,20 +63,36 @@
               </div>
             </div>
 
-            <div class="mb-3">
-              <label for="precio" class="form-label fw-semibold">Precio</label>
-              <div class="input-group">
-                <span class="input-group-text">$</span>
-                <input 
-                  id="precio" 
-                  type="number" 
-                  step="0.50" 
-                  class="form-control" 
-                  formControlName="precio" 
-                  placeholder="0.00"
-                  [class.is-invalid]="productForm.get('precio')?.touched && productForm.get('precio')?.invalid">
-                <div class="invalid-feedback">
-                  Ingresa un precio válido mayor a 0.
+            <div class="row g-3 mb-3">
+              <div class="col-md-6">
+                <label for="precio" class="form-label fw-semibold">Precio</label>
+                <div class="input-group">
+                  <span class="input-group-text">$</span>
+                  <input 
+                    id="precio" 
+                    type="number" 
+                    step="0.50" 
+                    class="form-control" 
+                    formControlName="precio" 
+                    placeholder="0.00"
+                    [class.is-invalid]="productForm.get('precio')?.touched && productForm.get('precio')?.invalid">
+                  <div class="invalid-feedback">
+                    Ingresa un precio válido mayor a 0.
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <label for="points_cost" class="form-label fw-semibold">Costo en Puntos (opcional)</label>
+                <div class="input-group">
+                  <input 
+                    id="points_cost" 
+                    type="number" 
+                    min="1"
+                    step="1"
+                    class="form-control" 
+                    formControlName="points_cost" 
+                    placeholder="Vacío = no canjeable">
+                  <span class="input-group-text">pts</span>
                 </div>
               </div>
             </div>

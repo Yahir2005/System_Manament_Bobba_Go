@@ -1,0 +1,191 @@
+.digital-card {
+  border-radius: 22px;
+  padding: 28px 30px;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-shadow: 0 18px 40px rgba(28, 25, 23, 0.18);
+
+  .card-shine {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(circle at 18% 12%, rgba(255, 255, 255, 0.18), transparent 48%);
+  }
+
+  .brand-kicker {
+    font-family: var(--font-display);
+    font-size: 0.72rem;
+    font-weight: 700;
+    opacity: 0.85;
+    text-transform: uppercase;
+  }
+
+  .tier-heading {
+    font-family: var(--font-display);
+    font-size: 1.9rem;
+    font-weight: 800;
+    color: inherit;
+  }
+
+  .member-name {
+    font-size: 0.95rem;
+    opacity: 0.9;
+    font-weight: 500;
+  }
+
+  .multiplier-pill {
+    display: inline-block;
+    padding: 6px 14px;
+    border-radius: var(--radius-pill);
+    font-weight: 700;
+    font-size: 0.86rem;
+    font-variant-numeric: tabular-nums;
+    background: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+  }
+
+  .points-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    border-top: 1px solid rgba(255, 255, 255, 0.2);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+    padding: 16px 0;
+  }
+
+  .metric-label {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    opacity: 0.8;
+  }
+
+  .metric-big {
+    font-family: var(--font-display);
+    font-size: 2.8rem;
+    line-height: 1.05;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .metric-sub {
+    font-family: var(--font-display);
+    font-size: 1.3rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tier-progress-track {
+    height: 9px;
+    border-radius: var(--radius-pill);
+    background: rgba(0, 0, 0, 0.24);
+    overflow: hidden;
+  }
+
+  .tier-progress-fill {
+    height: 100%;
+    border-radius: var(--radius-pill);
+    background: rgba(255, 255, 255, 0.9);
+    transition-property: width;
+    transition-duration: 300ms;
+    transition-timing-function: ease-out;
+  }
+}
+
+/* 1. Madera: nogal/cedro Japandi con vetas sutiles y texto crema */
+.tier-madera {
+  background:
+    repeating-linear-gradient(
+      115deg,
+      rgba(250, 236, 218, 0.055) 0px,
+      rgba(250, 236, 218, 0.055) 2px,
+      transparent 2px,
+      transparent 11px
+    ),
+    linear-gradient(135deg, #4B2E1B 0%, #7C4F2F 50%, #3E2414 100%);
+  color: #FAF3E8;
+  border: 1px solid rgba(236, 209, 178, 0.35);
+}
+
+/* 2. Bambú: verde salvia/bambú orgánico con acentos cálidos */
+.tier-bambu {
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.035) 0px,
+      rgba(255, 255, 255, 0.035) 1px,
+      transparent 1px,
+      transparent 28px
+    ),
+    radial-gradient(circle at 88% 14%, rgba(226, 203, 145, 0.24), transparent 52%),
+    linear-gradient(135deg, #213D29 0%, #3E6B48 52%, #284C32 100%);
+  color: #F4FAF5;
+  border: 1px solid rgba(224, 204, 152, 0.42);
+}
+
+/* 3. Plata: metálico cepillado arquitectónico con tinta oscura */
+.tier-plata {
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.09) 0px,
+      rgba(255, 255, 255, 0.09) 1px,
+      transparent 1px,
+      transparent 4px
+    ),
+    linear-gradient(135deg, #767E86 0%, #D3D8DD 44%, #9AA2AA 74%, #E6EAEE 100%);
+  color: #1C1917;
+  border: 1px solid rgba(255, 255, 255, 0.78);
+
+  .multiplier-pill {
+    background: rgba(28, 25, 23, 0.1);
+    border-color: rgba(28, 25, 23, 0.2);
+  }
+
+  .points-row {
+    border-color: rgba(28, 25, 23, 0.16);
+  }
+
+  .tier-progress-track {
+    background: rgba(28, 25, 23, 0.16);
+  }
+
+  .tier-progress-fill {
+    background: #1C1917;
+  }
+}
+
+/* 4. Dorado: negro tinta obsidiana y oro champagne metálico */
+.tier-dorado {
+  background:
+    radial-gradient(circle at 86% 16%, rgba(230, 198, 122, 0.24), transparent 50%),
+    linear-gradient(135deg, #11100E 0%, #241F1A 48%, #161411 100%);
+  color: #F3DFAA;
+  border: 1px solid rgba(226, 194, 117, 0.65);
+  box-shadow: 0 20px 44px rgba(17, 16, 14, 0.35), inset 0 0 0 1px rgba(243, 223, 170, 0.18);
+
+  .brand-kicker,
+  .metric-label {
+    color: #D5B367;
+  }
+
+  .multiplier-pill {
+    background: linear-gradient(135deg, #D5B367 0%, #F3DFAA 100%);
+    color: #1C1917;
+    border-color: transparent;
+  }
+
+  .points-row {
+    border-color: rgba(226, 194, 117, 0.28);
+  }
+
+  .tier-progress-track {
+    background: rgba(243, 223, 170, 0.16);
+  }
+
+  .tier-progress-fill {
+    background: linear-gradient(90deg, #C49A45 0%, #F3DFAA 100%);
+  }
+}

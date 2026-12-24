@@ -1,0 +1,86 @@
+.japandi-navbar {
+  background-color: var(--bg-canvas);
+  border-bottom: 1px solid var(--border-subtle);
+  padding-top: 0.55rem;
+  padding-bottom: 0.55rem;
+  z-index: 1020;
+}
+
+.navbar-logo-img {
+  height: 44px;
+  width: auto;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+  display: block;
+}
+
+.navbar-brand-text {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.15rem;
+  color: var(--text-primary);
+}
+
+.nav-link {
+  color: var(--text-secondary);
+  font-weight: 500;
+  font-size: 0.92rem;
+  padding: 0.45rem 0.8rem;
+  border-radius: var(--radius-pill);
+  transition-property: background-color, color;
+  transition-duration: 150ms;
+  transition-timing-function: ease-out;
+
+  &.active {
+    color: var(--color-accent);
+    background-color: var(--japandi-bamboo-soft);
+    font-weight: 600;
+  }
+}
+
+.nav-link-loyalty {
+  color: var(--color-accent);
+  font-weight: 600;
+}
+
+@media (hover: hover) {
+  .nav-link:hover {
+    color: var(--text-primary);
+    background-color: var(--bg-subtle);
+  }
+}
+
+.nav-points-badge {
+  background-color: var(--color-accent-warm);
+  color: #FFFFFF;
+  border-radius: var(--radius-pill);
+  font-weight: 700;
+}
+
+.nav-tier-badge {
+  background-color: var(--text-primary);
+  color: #FAF7F2;
+  border-radius: var(--radius-pill);
+  font-weight: 600;
+}
+
+.staff-link {
+  color: var(--text-secondary);
+  font-weight: 500;
+  padding: 0.25rem 0.5rem;
+}
+
+@media (hover: hover) {
+  .staff-link:hover {
+    color: var(--text-primary);
+  }
+}
+
+.user-pill {
+  color: var(--text-primary);
+  background-color: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+  padding: 0.3rem 0.8rem;
+  border-radius: var(--radius-pill);
+  font-weight: 600;
+}

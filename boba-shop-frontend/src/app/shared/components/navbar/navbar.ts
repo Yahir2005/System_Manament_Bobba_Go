@@ -1,8 +1,7 @@
-import { Component, inject } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Router, RouterModule } from '@angular/router';
+import { RouterModule } from '@angular/router';
 import { AuthService } from '../../../features/auth/service/service-auth';
-import { User } from '../../../features/auth/models/auth.model';
 
 @Component({
   selector: 'app-navbar',
@@ -12,15 +11,18 @@ import { User } from '../../../features/auth/models/auth.model';
 })
 export class Navbar {
   public authService = inject(AuthService);
-  private router = inject(Router);
 
-  get currentUser(): User | null {
-    return this.authService.getCurrentUser();
-  }
+  readonly currentUser = this.authService.currentUser;
+  readonly isLoggedIn = computed(() => this.currentUser() !== null);
+  readonly isClient = this.authService.isClientSignal;
+  readonly isStaff = this.authService.isStaffSignal;
+  readonly isAdmin = this.authService.isAdminSignal;
+
+  readonly clientPoints = computed(() => this.currentUser()?.profile?.available_points ?? null);
+  readonly clientTierName = computed(() => this.currentUser()?.profile?.tier_name ?? null);
 
   logout(): void {
     this.authService.logout();
-    this.router.navigate(['/auth/login']);
   }
 }
 

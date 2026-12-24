@@ -1,51 +1,137 @@
+/* MENÚ JAPANDI (BAMBÚ Y TINTA) */
+
+.menu-hero {
+  background-color: #2A4732;
+  background-image: linear-gradient(155deg, #243D2B 0%, #3E6B48 100%);
+  border-bottom: 1px solid var(--border-subtle);
+
+  .hero-logo-wrapper {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: 24px;
+    padding: 14px 28px;
+    box-shadow: 0 14px 32px rgba(28, 25, 23, 0.22);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .hero-logo-img {
+    max-width: 230px;
+    width: 100%;
+    height: auto;
+    display: block;
+    object-fit: contain;
+  }
+
+  .hero-subtitle {
+    color: rgba(250, 247, 242, 0.9);
+    max-width: 600px;
+  }
+
+  .hero-bubble {
+    position: absolute;
+    background: rgba(250, 247, 242, 0.08);
+    border-radius: 50%;
+    pointer-events: none;
+  }
+
+  .bubble-1 { width: 90px; height: 90px; bottom: -30px; left: 8%; }
+  .bubble-2 { width: 55px; height: 55px; bottom: -18px; left: 26%; }
+  .bubble-3 { width: 105px; height: 105px; bottom: -38px; right: 10%; }
+  .bubble-4 { width: 46px; height: 46px; bottom: -12px; right: 28%; }
+}
+
 .category-card-btn {
-  background-color: #ffffff;
-  border: 2px solid #e9ecef;
-  transition: all 0.25s ease-in-out;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle) !important;
+  border-radius: var(--radius-card) !important;
+  box-shadow: var(--shadow-warm);
+  transition-property: transform, box-shadow, border-color, background-color;
+  transition-duration: 180ms;
+  transition-timing-function: ease-out;
   cursor: pointer;
 
-  &:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.1) !important;
-    border-color: #0d6efd;
+  .category-img {
+    outline: 1px solid rgba(0, 0, 0, 0.1);
+    outline-offset: -1px;
+    transition-property: transform;
+    transition-duration: 200ms;
+    transition-timing-function: ease-out;
   }
 
   &.active-category {
-    border-color: #0d6efd;
-    background-color: #f0f7ff;
-    box-shadow: 0 0.25rem 0.75rem rgba(13, 110, 253, 0.15) !important;
+    border-color: var(--color-accent) !important;
+    background-color: var(--japandi-bamboo-soft);
   }
 }
 
 .category-accordion-header {
-  transition: all 0.2s ease-in-out;
-  border-width: 1px;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle) !important;
+  border-radius: var(--radius-card) !important;
+  transition-property: background-color, border-color;
+  transition-duration: 150ms;
+  transition-timing-function: ease-out;
 
-  &:hover {
-    background-color: #f8f9fa;
+  .chevron-icon {
+    transition-property: transform;
+    transition-duration: 200ms;
+    transition-timing-function: ease-out;
   }
 
   &.expanded {
-    border-color: #b6d4fe;
-    background-color: #f0f7ff;
+    border-color: var(--color-accent) !important;
+    background-color: var(--japandi-bamboo-soft);
+    .chevron-icon { transform: rotate(180deg); }
   }
 }
 
 .product-card {
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  transition-property: transform, box-shadow;
+  transition-duration: 180ms;
+  transition-timing-function: ease-out;
 
-  &:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.12) !important;
+  .product-img-wrapper {
+    overflow: hidden;
+    .product-img {
+      outline: 1px solid rgba(0, 0, 0, 0.1);
+      outline-offset: -1px;
+      transition-property: transform;
+      transition-duration: 220ms;
+      transition-timing-function: ease-out;
+    }
   }
 }
 
 .edit-floating-btn {
   opacity: 0.9;
-  transition: transform 0.2s ease, opacity 0.2s ease;
+  transition-property: opacity, background-color, color;
+  transition-duration: 150ms;
+  transition-timing-function: ease-out;
+}
 
-  &:hover {
+@media (hover: hover) {
+  .category-card-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-warm-hover);
+    border-color: var(--color-accent) !important;
+    .category-img { transform: scale(1.06); }
+  }
+
+  .category-accordion-header:hover {
+    background-color: var(--bg-subtle);
+  }
+
+  .product-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-warm-hover);
+    .product-img { transform: scale(1.05); }
+  }
+
+  .edit-floating-btn:hover {
     opacity: 1;
-    transform: scale(1.1);
+    background-color: var(--color-accent) !important;
+    color: #FFFFFF !important;
   }
 }

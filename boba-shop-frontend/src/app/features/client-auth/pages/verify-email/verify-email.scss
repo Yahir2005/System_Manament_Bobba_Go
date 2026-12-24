@@ -1,0 +1,23 @@
+.verify-wrapper {
+  min-height: calc(100dvh - 140px);
+  background-color: var(--bg-canvas);
+}
+
+.verify-logo {
+  height: 64px;
+  width: auto;
+  object-fit: contain;
+  display: block;
+}
+
+.verify-icon-badge {
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  background-color: var(--japandi-bamboo-soft);
+  color: var(--color-accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.6rem;
+}

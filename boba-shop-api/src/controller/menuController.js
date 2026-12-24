@@ -11,7 +11,7 @@ const getPublicMenu = async (req, res) => {
         const types = await pool.query('SELECT id_type, name FROM product_types ORDER BY id_type ASC');
         const categories = await pool.query('SELECT id_category, id_type, name FROM categories ORDER BY name ASC');
         const products = await pool.query(
-            `SELECT p.id_product, p.id_category, p.name, p.description, p.price, p.image_url,
+            `SELECT p.id_product, p.id_category, p.name, p.description, p.price, p.points_cost, p.image_url,
                     c.name AS category_name, pt.name AS type_name, c.id_type
              FROM products p
              INNER JOIN categories c ON p.id_category = c.id_category
@@ -32,6 +32,7 @@ const getPublicMenu = async (req, res) => {
                         name: p.name,
                         description: p.description,
                         price: Number(p.price),
+                        points_cost: p.points_cost !== null && p.points_cost !== undefined ? Number(p.points_cost) : null,
                         image_url: p.image_url,
                         category_name: p.category_name,
                         type_name: p.type_name

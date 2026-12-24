@@ -2,3 +2,7 @@ node_modules/
 .env
 public/uploads/*
 !public/uploads/.gitkeep
+
+# Scripts de prueba y utilidades locales
+insert-admin-test.js
+insert_admin_test.js

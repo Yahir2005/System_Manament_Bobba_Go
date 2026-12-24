@@ -1,22 +1,33 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { ClaimRewardDto, RedeemedReward, RewardOption } from '../models/rewards.model';
+import { environment } from '../../../../environments/environment';
+import {
+  ClaimRewardPayload,
+  ClaimRewardResponse,
+  RequestOtpPayload,
+  RequestOtpResponse,
+  RewardsCatalogResponse
+} from '../models/rewards.model';
 
 @Injectable({
   providedIn: 'root'
 })
-export class RewardService {
+export class RewardsService {
   private http = inject(HttpClient);
-  private apiUrl = 'http://localhost:3000/api/rewards';
+  private apiUrl = `${environment.apiUrl}/rewards`;
 
-  getEligibleRewardProducts(): Observable<RewardOption[]> {
-    return this.http.get<RewardOption[]>(`${this.apiUrl}/eligible-products`);
+  getCatalog(): Observable<RewardsCatalogResponse> {
+    return this.http.get<RewardsCatalogResponse>(`${this.apiUrl}/catalog`);
   }
 
-  claimReward(payload: ClaimRewardDto): Observable<RedeemedReward> {
-    return this.http.post<RedeemedReward>(`${this.apiUrl}/claim`, payload);
+  requestOtp(payload: RequestOtpPayload): Observable<RequestOtpResponse> {
+    return this.http.post<RequestOtpResponse>(`${this.apiUrl}/request-otp`, payload);
+  }
+
+  claimReward(payload: ClaimRewardPayload): Observable<ClaimRewardResponse> {
+    return this.http.post<ClaimRewardResponse>(`${this.apiUrl}/claim`, payload);
   }
 }
-export { RewardService as ServiceRewards };
 
+export { RewardsService as ServiceRewards };

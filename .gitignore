@@ -1,4 +1,5 @@
 # Angular specific
+dist/
 /dist/
 /out-tsc/
 /tmp/
@@ -8,12 +9,19 @@
 .angular/
 
 # Node modules and dependency files
+node_modules/
 /node_modules/
 /package-lock.json
 /yarn.lock
 
 # Environment files
+.env
+.env.*
 /.env
+
+# Uploads
+boba-shop-api/public/uploads/*
+!boba-shop-api/public/uploads/.gitkeep
 
 # Angular CLI and build artefacts
 /.angular-cli.json
@@ -27,3 +35,8 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 .vscode/
+
+# Scripts de prueba y utilidades locales
+insert-admin-test.js
+insert_admin_test.js
+.agents/

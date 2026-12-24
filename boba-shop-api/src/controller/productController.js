@@ -97,6 +97,7 @@ const formatProduct = (p) => ({
     name: p.name,
     description: p.description,
     price: Number(p.price),
+    points_cost: p.points_cost !== null && p.points_cost !== undefined ? Number(p.points_cost) : null,
     image_url: p.image_url,
     status: p.status,
     created_by: Number(p.created_by),
@@ -157,29 +158,62 @@ const getPendingProducts = async (req, res) => {
     }
 };
 
+const isSafeImageUrl = (url) => {
+    if (typeof url !== 'string') return false;
+    const trimmed = url.trim();
+    if (!trimmed) return false;
+    if (trimmed.startsWith('/uploads/')) return true;
+    try {
+        const parsed = new URL(trimmed);
+        return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+    } catch {
+        return false;
+    }
+};
+
 // Registrar nuevo producto (status='pending', soporta subida de archivo con multer o URL directa)
 const createProduct = async (req, res) => {
     try {
-        const { id_category, name, description, price } = req.body;
+        const { id_category, name, description, price, points_cost } = req.body;
 
-        if (!id_category || !name || price === undefined || price === '') {
+        if (!id_category || !name || !String(name).trim() || price === undefined || price === '') {
             return res.status(400).json({ error: 'Categoría, nombre y precio son obligatorios.' });
         }
 
-        // Determinar URL de la imagen (archivo subido mediante multer o URL textual)
-        let image_url = null;
-        if (req.file) {
-            image_url = `http://localhost:3000/uploads/${req.file.filename}`;
-        } else if (req.body.image_url) {
-            image_url = req.body.image_url;
+        const parsedPrice = Number(price);
+        if (!Number.isFinite(parsedPrice) || parsedPrice <= 0) {
+            return res.status(400).json({ error: 'El precio debe ser un número válido mayor a 0.' });
         }
 
-        const userId = req.user ? req.user.id_user : 2; // Default employee if not authenticated
+        let parsedPointsCost = null;
+        if (points_cost !== undefined && points_cost !== null && String(points_cost).trim() !== '') {
+            const val = Number(points_cost);
+            if (!Number.isInteger(val) || val <= 0) {
+                return res.status(400).json({ error: 'points_cost debe ser un número entero positivo o quedar vacío.' });
+            }
+            parsedPointsCost = val;
+        }
+
+        // Guardar siempre ruta relativa /uploads/... (Regla de producción)
+        let image_url = null;
+        if (req.file) {
+            image_url = `/uploads/${req.file.filename}`;
+        } else if (req.body.image_url !== undefined && String(req.body.image_url).trim() !== '') {
+            if (!isSafeImageUrl(req.body.image_url)) {
+                return res.status(400).json({ error: 'La URL de la imagen debe iniciar con /uploads/, http:// o https://.' });
+            }
+            image_url = req.body.image_url.trim();
+        }
+
+        const userId = Number(req.user?.id_user);
+        if (!Number.isInteger(userId) || userId <= 0) {
+            return res.status(401).json({ error: 'Usuario autenticado requerido.' });
+        }
 
         const result = await pool.query(
-            `INSERT INTO products (id_category, name, description, price, image_url, status, created_by)
-             VALUES (?, ?, ?, ?, ?, 'pending', ?)`,
-            [Number(id_category), name, description || null, Number(price), image_url, userId]
+            `INSERT INTO products (id_category, name, description, price, points_cost, image_url, status, created_by)
+             VALUES (?, ?, ?, ?, ?, ?, 'pending', ?)`,
+            [Number(id_category), String(name).trim(), description ? String(description).trim() : null, parsedPrice, parsedPointsCost, image_url, userId]
         );
 
         const newRows = await pool.query(
@@ -207,7 +241,10 @@ const reviewProduct = async (req, res) => {
             return res.status(400).json({ error: "El estatus debe ser 'approved' o 'rejected'." });
         }
 
-        const approverId = req.user ? req.user.id_user : 1;
+        const approverId = Number(req.user?.id_user);
+        if (!Number.isInteger(approverId) || approverId <= 0) {
+            return res.status(401).json({ error: 'Administrador autenticado requerido.' });
+        }
 
         await pool.query(
             `UPDATE products 
@@ -262,10 +299,15 @@ const getProductById = async (req, res) => {
 const updateProduct = async (req, res) => {
     try {
         const { id } = req.params;
-        const { id_category, name, description, price } = req.body;
+        const { id_category, name, description, price, points_cost } = req.body;
 
-        if (!id_category || !name || price === undefined || price === '') {
+        if (!id_category || !name || !String(name).trim() || price === undefined || price === '') {
             return res.status(400).json({ error: 'Categoría, nombre y precio son obligatorios.' });
+        }
+
+        const parsedPrice = Number(price);
+        if (!Number.isFinite(parsedPrice) || parsedPrice <= 0) {
+            return res.status(400).json({ error: 'El precio debe ser un número válido mayor a 0.' });
         }
 
         // Obtener el producto actual para conservar su imagen si no se subió una nueva
@@ -275,22 +317,41 @@ const updateProduct = async (req, res) => {
         }
         const currentProduct = currentRows[0];
 
-        // Determinar URL de imagen (si se subió archivo nuevo con multer, o si se mantiene la previa)
+        let parsedPointsCost = currentProduct.points_cost !== null ? Number(currentProduct.points_cost) : null;
+        if (points_cost !== undefined) {
+            if (points_cost === null || String(points_cost).trim() === '') {
+                parsedPointsCost = null;
+            } else {
+                const val = Number(points_cost);
+                if (!Number.isInteger(val) || val <= 0) {
+                    return res.status(400).json({ error: 'points_cost debe ser un número entero positivo o quedar vacío.' });
+                }
+                parsedPointsCost = val;
+            }
+        }
+
+        // Guardar siempre ruta relativa /uploads/... (Regla de producción)
         let image_url = currentProduct.image_url;
         if (req.file) {
-            image_url = `http://localhost:3000/uploads/${req.file.filename}`;
+            image_url = `/uploads/${req.file.filename}`;
         } else if (req.body.image_url !== undefined && req.body.image_url !== null) {
-            image_url = req.body.image_url;
+            if (String(req.body.image_url).trim() === '') {
+                image_url = null;
+            } else if (!isSafeImageUrl(req.body.image_url)) {
+                return res.status(400).json({ error: 'La URL de la imagen debe iniciar con /uploads/, http:// o https://.' });
+            } else {
+                image_url = req.body.image_url.trim();
+            }
         }
 
         // IMPORTANTE: Al editar, el producto pasa a estado 'pending' y resetea su aprobación.
         // De esta manera, el cambio no se presentará en el menú público del cliente hasta que el admin lo autorice.
         await pool.query(
             `UPDATE products 
-             SET id_category = ?, name = ?, description = ?, price = ?, image_url = ?,
+             SET id_category = ?, name = ?, description = ?, price = ?, points_cost = ?, image_url = ?,
                  status = 'pending', approved_by = NULL, approved_at = NULL
              WHERE id_product = ?`,
-            [Number(id_category), name.trim(), description ? description.trim() : null, Number(price), image_url, Number(id)]
+            [Number(id_category), String(name).trim(), description ? String(description).trim() : null, parsedPrice, parsedPointsCost, image_url, Number(id)]
         );
 
         const updatedRows = await pool.query(

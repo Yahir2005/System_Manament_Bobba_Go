@@ -1,1 +1,235 @@
-/* You can add global styles to this file, and also import other style files */
+/* ============================================================================
+ * TEMA GLOBAL: CASA DE TÉ JAPANDI (BAMBÚ Y TINTA) — BOBBA GO TL
+ * ============================================================================
+ * Tokens semánticos, tipografía Outfit + Plus Jakarta Sans, cápsulas y tarjetas.
+ */
+
+:root {
+  /* Primitivos Japandi */
+  --japandi-washi: #FAF7F2;
+  --japandi-paper: #FFFFFF;
+  --japandi-sand: #F2ECE3;
+  --japandi-stone: #E7E0D6;
+  --japandi-stone-strong: #D5CBBF;
+  --japandi-ink: #1C1917;
+  --japandi-ink-muted: #57534E;
+  --japandi-bamboo: #3E6B48;
+  --japandi-bamboo-hover: #31573A;
+  --japandi-bamboo-soft: #EBF3ED;
+  --japandi-caramel: #C47F44;
+  --japandi-caramel-hover: #AA6B35;
+  --japandi-caramel-soft: #F9EFE5;
+
+  /* Tokens semánticos */
+  --bg-canvas: var(--japandi-washi);
+  --bg-surface: var(--japandi-paper);
+  --bg-subtle: var(--japandi-sand);
+  --border-subtle: var(--japandi-stone);
+  --border-input: var(--japandi-stone-strong);
+  --text-primary: var(--japandi-ink);
+  --text-secondary: var(--japandi-ink-muted);
+  --color-accent: var(--japandi-bamboo);
+  --color-accent-hover: var(--japandi-bamboo-hover);
+  --color-accent-warm: var(--japandi-caramel);
+  --color-accent-warm-hover: var(--japandi-caramel-hover);
+
+  /* Superficies y elevación */
+  --radius-card: 16px;
+  --radius-input: 12px;
+  --radius-pill: 999px;
+  --shadow-warm: 0 6px 24px rgba(28, 25, 23, 0.06), 0 1px 3px rgba(28, 25, 23, 0.04);
+  --shadow-warm-hover: 0 14px 32px rgba(28, 25, 23, 0.10), 0 2px 6px rgba(28, 25, 23, 0.05);
+
+  /* Tipografía */
+  --font-display: 'Outfit', system-ui, -apple-system, sans-serif;
+  --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+
+  /* Integración con Bootstrap 5 */
+  --bs-body-font-family: var(--font-body);
+  --bs-body-bg: var(--bg-canvas);
+  --bs-body-color: var(--text-primary);
+  --bs-border-color: var(--border-subtle);
+  --bs-primary: var(--color-accent);
+  --bs-primary-rgb: 62, 107, 72;
+  --bs-warning: var(--color-accent-warm);
+  --bs-warning-rgb: 196, 127, 68;
+  --bs-dark: var(--text-primary);
+  --bs-dark-rgb: 28, 25, 23;
+  --bs-secondary-color: var(--text-secondary);
+  --bs-link-color: var(--color-accent);
+  --bs-link-hover-color: var(--color-accent-hover);
+}
+
+html,
+body {
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1, h2, h3, h4, h5, h6,
+.h1, .h2, .h3, .h4, .h5, .h6,
+.display-1, .display-2, .display-3, .display-4, .display-5, .display-6 {
+  font-family: var(--font-display);
+  color: var(--text-primary);
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+.tabular-nums,
+.product-price,
+.metric-big,
+.metric-sub,
+.badge {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Tarjetas Japandi */
+.card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle) !important;
+  border-radius: var(--radius-card) !important;
+  box-shadow: var(--shadow-warm);
+}
+
+.card-header.bg-primary {
+  background-color: var(--color-accent) !important;
+  color: #FFFFFF !important;
+}
+
+.card-header.bg-dark {
+  background-color: var(--text-primary) !important;
+  color: #FAF7F2 !important;
+}
+
+/* Botones principales en estilo cápsula */
+.btn {
+  font-family: var(--font-body);
+  font-weight: 600;
+  border-radius: var(--radius-pill);
+  -webkit-tap-highlight-color: transparent;
+  transition-property: background-color, border-color, color, transform, box-shadow;
+  transition-duration: 150ms;
+  transition-timing-function: ease-out;
+}
+
+.btn-group > .btn {
+  border-radius: var(--radius-pill);
+}
+
+.btn-group > .btn:not(:last-child) {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+.btn-group > .btn:not(:first-child) {
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+
+.btn-primary {
+  --bs-btn-bg: var(--color-accent);
+  --bs-btn-border-color: var(--color-accent);
+  --bs-btn-hover-bg: var(--color-accent-hover);
+  --bs-btn-hover-border-color: var(--color-accent-hover);
+  --bs-btn-active-bg: #27462E;
+  --bs-btn-active-border-color: #27462E;
+  --bs-btn-disabled-bg: var(--color-accent);
+  --bs-btn-disabled-border-color: var(--color-accent);
+  color: #FFFFFF;
+}
+
+.btn-outline-primary {
+  --bs-btn-color: var(--color-accent);
+  --bs-btn-border-color: var(--color-accent);
+  --bs-btn-hover-bg: var(--color-accent);
+  --bs-btn-hover-border-color: var(--color-accent);
+  --bs-btn-hover-color: #FFFFFF;
+}
+
+.btn-dark {
+  --bs-btn-bg: var(--text-primary);
+  --bs-btn-border-color: var(--text-primary);
+  --bs-btn-hover-bg: #322D2A;
+  --bs-btn-hover-border-color: #322D2A;
+  color: #FAF7F2;
+}
+
+.btn-outline-dark {
+  --bs-btn-color: var(--text-primary);
+  --bs-btn-border-color: var(--border-input);
+  --bs-btn-hover-bg: var(--text-primary);
+  --bs-btn-hover-border-color: var(--text-primary);
+  --bs-btn-hover-color: #FAF7F2;
+}
+
+.btn-warning {
+  --bs-btn-bg: var(--color-accent-warm);
+  --bs-btn-border-color: var(--color-accent-warm);
+  --bs-btn-hover-bg: var(--color-accent-warm-hover);
+  --bs-btn-hover-border-color: var(--color-accent-warm-hover);
+  --bs-btn-color: #FFFFFF;
+  --bs-btn-hover-color: #FFFFFF;
+  color: #FFFFFF !important;
+}
+
+.btn-outline-warning {
+  --bs-btn-color: var(--color-accent-warm);
+  --bs-btn-border-color: var(--color-accent-warm);
+  --bs-btn-hover-bg: var(--color-accent-warm);
+  --bs-btn-hover-border-color: var(--color-accent-warm);
+  --bs-btn-hover-color: #FFFFFF;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .btn:not(:disabled):active {
+    transform: scale(0.96);
+  }
+}
+
+/* Inputs y selects accesibles */
+.form-control,
+.form-select {
+  border-color: var(--border-input);
+  border-radius: var(--radius-input);
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  transition-property: border-color, box-shadow;
+  transition-duration: 150ms;
+  transition-timing-function: ease-out;
+
+  &:focus {
+    border-color: var(--color-accent);
+    box-shadow: 0 0 0 3px rgba(62, 107, 72, 0.16);
+  }
+}
+
+.input-group > .form-control,
+.input-group > .input-group-text {
+  border-color: var(--border-input);
+}
+
+.input-group-text {
+  background-color: var(--bg-subtle);
+  color: var(--text-secondary);
+}
+
+.text-primary {
+  color: var(--color-accent) !important;
+}
+
+.bg-light {
+  background-color: var(--bg-subtle) !important;
+}
+
+/* Footer Japandi */
+.japandi-footer {
+  background-color: var(--bg-subtle);
+  border-top: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+}

@@ -1,0 +1,130 @@
+<section class="loyalty-hero py-5 text-white">
+  <div class="container py-3 text-center">
+    <span class="badge rounded-pill bg-warning text-dark fw-semibold px-3 py-2 mb-3">
+      <i class="bi bi-stars me-1"></i>Programa de Lealtad BOBBA GO TL
+    </span>
+    <h1 class="display-5 fw-bold mb-3">Cada boba suma puntos y sube tu nivel</h1>
+    <p class="lead mx-auto opacity-75 mb-4" style="max-width: 680px;">
+      Crea tu cuenta gratis, muestra tu tarjeta digital en cada visita y desbloquea multiplicadores de puntos y recompensas exclusivas.
+    </p>
+    <div class="d-flex justify-content-center gap-3 flex-wrap">
+      <a routerLink="/cliente/registro" class="btn btn-warning btn-lg text-dark fw-bold px-4">
+        <i class="bi bi-person-plus-fill me-2"></i>Crear Cuenta Gratis
+      </a>
+      <a routerLink="/cliente/login" class="btn btn-outline-light btn-lg fw-semibold px-4">
+        <i class="bi bi-box-arrow-in-right me-2"></i>Iniciar Sesión
+      </a>
+    </div>
+  </div>
+</section>
+
+<div class="container py-5">
+  @if (isLoading()) {
+    <div class="text-center py-5">
+      <div class="spinner-border text-dark"></div>
+      <p class="text-muted mt-2">Cargando reglas y niveles...</p>
+    </div>
+  } @else if (errorMessage()) {
+    <div class="alert alert-danger">{{ errorMessage() }}</div>
+  } @else if (info(); as data) {
+    <!-- Cómo funciona -->
+    <div class="row g-4 mb-5">
+      <div class="col-md-4">
+        <div class="card h-100 border-0 shadow-sm rounded-4 p-4 text-center">
+          <div class="step-icon mx-auto mb-3"><i class="bi bi-cup-straw"></i></div>
+          <h5 class="fw-bold">1. Acumula en cada compra</h5>
+          <p class="text-muted small mb-0">
+            Ganas <strong>1 punto por cada ${{ data.settings.currency_per_point | number:'1.2-2' }} MXN</strong>
+            ({{ roundingLabel(data.settings.rounding_mode) }}), multiplicado por el factor de tu nivel actual.
+          </p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card h-100 border-0 shadow-sm rounded-4 p-4 text-center">
+          <div class="step-icon mx-auto mb-3"><i class="bi bi-graph-up-arrow"></i></div>
+          <h5 class="fw-bold">2. Sube de nivel para siempre</h5>
+          <p class="text-muted small mb-0">
+            Tu nivel se calcula con tus <strong>puntos históricos</strong>. Canjear premios nunca te hace bajar de nivel.
+          </p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card h-100 border-0 shadow-sm rounded-4 p-4 text-center">
+          <div class="step-icon mx-auto mb-3"><i class="bi bi-gift-fill"></i></div>
+          <h5 class="fw-bold">3. Canjea bebidas y premios</h5>
+          <p class="text-muted small mb-0">
+            @if (data.settings.points_expiration_months > 0) {
+              Tus puntos tienen una vigencia de <strong>{{ data.settings.points_expiration_months }} meses</strong> y se descuentan en orden FIFO.
+            } @else {
+              Tus puntos <strong>no caducan</strong> y puedes canjearlos en mostrador con tu QR o correo.
+            }
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Vista previa de las 4 tarjetas -->
+    <div class="text-center mb-4">
+      <h2 class="fw-bold">Nuestros 4 Niveles de Tarjeta</h2>
+      <p class="text-muted">Descubre los acabados exclusivos y multiplicadores que desbloqueas al acumular puntos históricos.</p>
+    </div>
+
+    <div class="row g-4 mb-5">
+      @for (tier of data.tiers; track tier.id_tier) {
+        <div class="col-12 col-md-6 col-xl-3">
+          <div class="tier-showcase-card h-100 d-flex flex-column">
+            <div class="loyalty-card-preview mb-3" [ngClass]="'tier-' + tier.slug">
+              <div class="d-flex justify-content-between align-items-start">
+                <div>
+                  <div class="brand-mini">BOBBA GO TL</div>
+                  <div class="tier-title">{{ tier.name }}</div>
+                </div>
+                <span class="mult-badge">x{{ tier.points_multiplier | number:'1.2-2' }}</span>
+              </div>
+              <div class="mt-4 d-flex justify-content-between align-items-end">
+                <div>
+                  <div class="meta-label">Desde</div>
+                  <div class="meta-value">{{ tier.min_lifetime_points }} pts</div>
+                </div>
+                <i class="bi bi-qr-code fs-4 opacity-75"></i>
+              </div>
+            </div>
+            <p class="small text-muted mb-0 flex-grow-1 px-1">{{ tier.benefits_description }}</p>
+          </div>
+        </div>
+      }
+    </div>
+
+    <!-- Tabla de premios destacados -->
+    @if (data.rewards.length > 0) {
+      <div class="card border-0 shadow-sm rounded-4 p-4 mb-5">
+        <h3 class="h5 fw-bold mb-3">
+          <i class="bi bi-award-fill text-warning me-2"></i>Recompensas Canjeables
+        </h3>
+        <div class="row g-3">
+          @for (reward of data.rewards; track reward.id_reward) {
+            <div class="col-md-6 col-lg-3">
+              <div class="border rounded-3 p-3 h-100 d-flex flex-column justify-content-between">
+                <div>
+                  <div class="fw-bold">{{ reward.name }}</div>
+                  <p class="small text-muted mb-2">{{ reward.description }}</p>
+                </div>
+                <span class="badge bg-dark align-self-start">{{ reward.points_cost }} puntos</span>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+    }
+
+    <!-- CTA final -->
+    <div class="text-center py-4 bg-light rounded-4 border">
+      <h3 class="fw-bold mb-2">¿Listo para empezar a ganar?</h3>
+      <p class="text-muted mb-4">Regístrate en menos de un minuto y recibe tu tarjeta digital BOBBA GO TL.</p>
+      <div class="d-flex justify-content-center gap-3 flex-wrap">
+        <a routerLink="/cliente/registro" class="btn btn-dark btn-lg px-4 fw-semibold">Crear Cuenta</a>
+        <a routerLink="/cliente/login" class="btn btn-outline-dark btn-lg px-4 fw-semibold">Iniciar Sesión</a>
+      </div>
+    </div>
+  }
+</div>

@@ -4,6 +4,7 @@ import { authGuard, adminGuard } from '../../shared/guards/auth.guard';
 export const PRODUCTS_ROUTES: Routes = [
   {
     path: '',
+    canActivate: [authGuard],
     loadComponent: () =>
       import('./pages/product-list/product-list').then(
         (m) => m.ProductList

@@ -1,0 +1,54 @@
+.promo-banner {
+  border-bottom: 1px solid var(--border-subtle);
+  font-size: 0.9rem;
+}
+
+.banner-pill {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+
+.variant-primary {
+  background-color: var(--color-accent);
+  color: #FAF7F2;
+}
+
+.variant-gold {
+  background-color: var(--japandi-caramel-soft);
+  color: var(--text-primary);
+  border-bottom: 1px solid #E5CEB8;
+
+  .banner-pill {
+    color: #8A5323;
+  }
+}
+
+.variant-info {
+  background-color: var(--japandi-bamboo-soft);
+  color: var(--text-primary);
+
+  .banner-pill {
+    color: var(--color-accent);
+  }
+}
+
+.variant-dark {
+  background-color: var(--text-primary);
+  color: #FAF7F2;
+}
+
+.btn-close-banner {
+  background: transparent;
+  border: none;
+  color: inherit;
+  opacity: 0.72;
+  padding: 2px 6px;
+  cursor: pointer;
+  transition-property: opacity;
+  transition-duration: 150ms;
+
+  &:hover {
+    opacity: 1;
+  }
+}

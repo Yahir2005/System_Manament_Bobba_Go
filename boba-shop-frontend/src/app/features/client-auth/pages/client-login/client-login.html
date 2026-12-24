@@ -1,0 +1,113 @@
+<div class="client-auth-wrapper d-flex align-items-center justify-content-center py-5">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-12 col-sm-10 col-md-8 col-lg-5">
+        <div class="card shadow-lg border-0 rounded-4 overflow-hidden">
+          <div class="card-header client-header text-white text-center py-4 border-0">
+            <i class="bi bi-cup-straw display-5 mb-2 d-block"></i>
+            <h3 class="fw-bold mb-1">BOBBA GO TL</h3>
+            <p class="small mb-0 opacity-75">Acceso para Clientes · Programa de Puntos</p>
+          </div>
+
+          <div class="card-body p-4 p-md-5">
+            <h4 class="h5 fw-bold text-center mb-4">Iniciar Sesión</h4>
+
+            @if (errorMessage()) {
+              <div class="alert alert-danger py-2 small" role="alert">
+                <i class="bi bi-exclamation-circle-fill me-2"></i>{{ errorMessage() }}
+              </div>
+            }
+
+            @if (needsVerification()) {
+              <div class="alert alert-warning py-3 small" role="alert">
+                <p class="mb-2 fw-semibold">¿No recibiste el enlace de verificación?</p>
+                <button
+                  type="button"
+                  class="btn btn-sm btn-warning fw-semibold"
+                  (click)="onResendVerification()"
+                  [disabled]="resendingEmail() || resendCooldown() > 0"
+                >
+                  @if (resendingEmail()) {
+                    <span class="spinner-border spinner-border-sm me-1"></span>Enviando...
+                  } @else if (resendCooldown() > 0) {
+                    <i class="bi bi-hourglass-split me-1"></i>Reenviar en {{ resendCooldown() }}s
+                  } @else {
+                    <i class="bi bi-envelope-arrow-up me-1"></i>Reenviar correo de verificación
+                  }
+                </button>
+              </div>
+            }
+
+            @if (resendFeedback()) {
+              <div class="alert alert-success py-2 small" role="alert">
+                <i class="bi bi-check-circle-fill me-2"></i>{{ resendFeedback() }}
+              </div>
+            }
+
+            <form (ngSubmit)="onSubmit()">
+              <div class="mb-3">
+                <label for="clientEmail" class="form-label fw-semibold small text-muted">Correo Electrónico</label>
+                <input
+                  id="clientEmail"
+                  type="email"
+                  name="email"
+                  class="form-control"
+                  [ngModel]="email()"
+                  (ngModelChange)="email.set($event)"
+                  placeholder="tu@correo.com"
+                  required
+                  autocomplete="email"
+                />
+              </div>
+
+              <div class="mb-4">
+                <label for="clientPassword" class="form-label fw-semibold small text-muted">Contraseña</label>
+                <div class="input-group">
+                  <input
+                    id="clientPassword"
+                    [type]="mostrarPassword() ? 'text' : 'password'"
+                    name="password"
+                    class="form-control"
+                    [ngModel]="password()"
+                    (ngModelChange)="password.set($event)"
+                    placeholder="••••••••"
+                    required
+                    autocomplete="current-password"
+                  />
+                  <button
+                    type="button"
+                    class="btn btn-outline-secondary"
+                    (click)="togglePassword()"
+                  >
+                    <i class="bi" [ngClass]="mostrarPassword() ? 'bi-eye-slash' : 'bi-eye'"></i>
+                  </button>
+                </div>
+              </div>
+
+              <div class="d-grid mb-3">
+                <button type="submit" class="btn btn-dark btn-lg fw-semibold" [disabled]="isSubmitting()">
+                  @if (isSubmitting()) {
+                    <span class="spinner-border spinner-border-sm me-2"></span>Ingresando...
+                  } @else {
+                    Entrar a Mi Tarjeta
+                  }
+                </button>
+              </div>
+            </form>
+
+            <hr class="my-4" />
+            <div class="text-center small">
+              <p class="mb-2 text-muted">
+                ¿Aún no tienes cuenta?
+                <a routerLink="/cliente/registro" class="fw-semibold text-decoration-none">Crear Cuenta Gratis</a>
+              </p>
+              <a routerLink="/menu" class="text-muted text-decoration-none">
+                <i class="bi bi-arrow-left me-1"></i>Volver al Menú
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

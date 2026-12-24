@@ -1,37 +1,191 @@
-<div class="container my-5">
-  <div class="row justify-content-center">
-    <div class="col-12 col-md-6 col-lg-5">
-      <div class="card border-0 shadow-lg rounded-4 text-center p-4 bg-light">
-        <h3 class="fw-bold mb-1">Tarjeta Bobba Rewards</h3>
-        <p class="text-muted small">¡Compra 10 boba y el #11 es gratis!</p>
-
-        <!-- Simulación de visualizador QR -->
-        <div class="bg-white p-3 rounded-3 shadow-sm d-inline-block mx-auto mb-3">
-          <img 
-            [src]="'https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=' + (customer()?.qr_code || 'DEMO_CODE')" 
-            alt="QR Lealtad" 
-            class="img-fluid rounded">
-        </div>
-        <p class="fw-bold text-dark mb-3">{{ customer()?.name || 'Cliente Bobba' }}</p>
-
-        <!-- Cuadrícula de 10 Sellos -->
-        <div class="card bg-white p-3 border-0 rounded-3 shadow-sm mb-3">
-          <h6 class="text-secondary small fw-bold mb-3">TUS SELLOS ({{ customer()?.stamps_count || 0 }}/10)</h6>
-          <div class="d-flex flex-wrap justify-content-center gap-2">
-            <div *ngFor="let slot of slots" 
-                 class="d-flex align-items-center justify-content-center rounded-circle border"
-                 style="width: 44px; height: 44px;"
-                 [ngClass]="(customer()?.stamps_count || 0) >= slot ? 'bg-primary text-white border-primary' : 'bg-light text-muted'">
-              <i *ngIf="(customer()?.stamps_count || 0) >= slot" class="bi bi-check2 fs-5"></i>
-              <span *ngIf="(customer()?.stamps_count || 0) < slot" class="small">{{ slot }}</span>
-            </div>
+<div class="container py-5">
+  @if (isLoading()) {
+    <div class="text-center py-5">
+      <div class="spinner-border text-dark" style="width: 3rem; height: 3rem;"></div>
+      <p class="text-muted mt-3">Cargando tu tarjeta BOBBA GO TL...</p>
+    </div>
+  } @else if (errorMessage()) {
+    <div class="alert alert-danger d-flex justify-content-between align-items-center">
+      <span><i class="bi bi-exclamation-triangle-fill me-2"></i>{{ errorMessage() }}</span>
+      <button class="btn btn-sm btn-outline-danger" (click)="loadCard()">Reintentar</button>
+    </div>
+  } @else if (cardData(); as data) {
+    <!-- Aviso de puntos próximos a vencer -->
+    @if (data.expiring_soon.points > 0) {
+      <div class="alert alert-warning border-0 shadow-sm rounded-4 d-flex align-items-center gap-3 mb-4">
+        <i class="bi bi-clock-history fs-3 text-warning-emphasis"></i>
+        <div>
+          <div class="fw-bold">Tienes {{ data.expiring_soon.points }} puntos próximos a vencer</div>
+          <div class="small">
+            Tu lote más cercano vence el
+            <strong>{{ data.expiring_soon.next_expiration | date:'dd/MM/yyyy' }}</strong>.
+            ¡Úsalos en tu próxima visita!
           </div>
         </div>
+      </div>
+    }
 
-        <div *ngIf="(customer()?.stamps_count || 0) >= 10" class="alert alert-success py-2 mb-0">
-          <i class="bi bi-gift-fill me-1"></i> ¡Tienes una bebida o pastel gratis listo para canjear!
+    <div class="row g-4 align-items-stretch mb-5">
+      <!-- Tarjeta Digital con acabado del nivel -->
+      <div class="col-lg-7">
+        <div class="digital-card h-100" [ngClass]="'tier-' + data.profile.tier_slug">
+          <div class="card-shine"></div>
+          <div class="d-flex justify-content-between align-items-start position-relative">
+            <div>
+              <div class="brand-kicker">BOBBA GO TL · MIEMBRO</div>
+              <h2 class="tier-heading mb-1">Nivel {{ data.profile.tier_name }}</h2>
+              <div class="member-name">{{ data.profile.name }}</div>
+            </div>
+            <div class="text-end">
+              <span class="multiplier-pill">x{{ data.profile.points_multiplier | number:'1.2-2' }} pts</span>
+            </div>
+          </div>
+
+          <div class="points-row my-4 position-relative">
+            <div>
+              <div class="metric-label">Puntos Disponibles</div>
+              <div class="metric-big">{{ data.profile.available_points }}</div>
+            </div>
+            <div class="text-end">
+              <div class="metric-label">Puntos Históricos</div>
+              <div class="metric-sub">{{ data.profile.lifetime_points }} pts</div>
+            </div>
+          </div>
+
+          <!-- Progreso al siguiente nivel -->
+          <div class="progress-section position-relative">
+            @if (data.profile.next_tier) {
+              <div class="d-flex justify-content-between small mb-1 fw-semibold">
+                <span>Progreso hacia {{ data.profile.next_tier.name }}</span>
+                <span>Faltan {{ data.profile.points_to_next_tier }} pts</span>
+              </div>
+              <div class="tier-progress-track">
+                <div class="tier-progress-fill" [style.width.%]="data.profile.progress_percent"></div>
+              </div>
+            } @else {
+              <div class="small fw-semibold">
+                <i class="bi bi-trophy-fill me-1"></i>¡Has alcanzado el nivel máximo: Dorado VIP!
+              </div>
+            }
+            <p class="small mb-0 mt-3 opacity-75">{{ data.profile.tier_benefits }}</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Código QR para mostrar en caja -->
+      <div class="col-lg-5">
+        <div class="card border-0 shadow-sm rounded-4 h-100 p-4 text-center d-flex flex-column justify-content-center align-items-center">
+          <h5 class="fw-bold mb-1">Tu Código QR</h5>
+          <p class="small text-muted mb-3">Muéstralo en mostrador para acumular o canjear puntos al instante.</p>
+
+          <div class="qr-frame p-3 bg-white rounded-4 border shadow-sm mb-3">
+            <img [src]="qrImageUrl()" alt="Código QR BOBBA GO TL" class="img-fluid" width="190" height="190" />
+          </div>
+
+          <div class="d-flex align-items-center gap-2 justify-content-center flex-wrap">
+            <code class="small bg-light px-2 py-1 rounded border">{{ data.profile.qr_code }}</code>
+            <button type="button" class="btn btn-sm btn-outline-dark" (click)="copyQrCode()">
+              <i class="bi" [ngClass]="copiedQr() ? 'bi-check2' : 'bi-clipboard'"></i>
+              {{ copiedQr() ? 'Copiado' : 'Copiar' }}
+            </button>
+          </div>
         </div>
       </div>
     </div>
-  </div>
+
+    <!-- Catálogo de Recompensas -->
+    <div class="row g-4 mb-5">
+      <div class="col-lg-7">
+        <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+          <h4 class="h5 fw-bold mb-3">
+            <i class="bi bi-gift-fill text-warning me-2"></i>Recompensas Disponibles
+          </h4>
+
+          @if (data.fixed_rewards.length > 0) {
+            <h6 class="text-muted text-uppercase small fw-bold mb-2">Premios Fijos</h6>
+            <div class="list-group list-group-flush mb-4">
+              @for (reward of data.fixed_rewards; track reward.id_reward) {
+                <div class="list-group-item px-0 d-flex justify-content-between align-items-center gap-3">
+                  <div>
+                    <div class="fw-semibold">{{ reward.name }}</div>
+                    <div class="small text-muted">{{ reward.description }}</div>
+                  </div>
+                  <span
+                    class="badge rounded-pill px-3 py-2"
+                    [ngClass]="data.profile.available_points >= reward.points_cost ? 'bg-success' : 'bg-secondary'"
+                  >
+                    {{ reward.points_cost }} pts
+                  </span>
+                </div>
+              }
+            </div>
+          }
+
+          @if (data.product_rewards.length > 0) {
+            <h6 class="text-muted text-uppercase small fw-bold mb-2">Productos del Menú Canjeables</h6>
+            <div class="row g-2">
+              @for (prod of data.product_rewards; track prod.id_product) {
+                <div class="col-sm-6">
+                  <div class="border rounded-3 p-2 d-flex justify-content-between align-items-center gap-2">
+                    <div class="small">
+                      <div class="fw-semibold">{{ prod.name }}</div>
+                      <div class="text-muted">{{ prod.category_name }}</div>
+                    </div>
+                    <span
+                      class="badge"
+                      [ngClass]="data.profile.available_points >= prod.points_cost ? 'bg-success' : 'bg-secondary'"
+                    >
+                      {{ prod.points_cost }} pts
+                    </span>
+                  </div>
+                </div>
+              }
+            </div>
+          }
+        </div>
+      </div>
+
+      <!-- Historial de movimientos -->
+      <div class="col-lg-5">
+        <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h4 class="h5 fw-bold mb-0">
+              <i class="bi bi-clock-history me-2"></i>Historial Reciente
+            </h4>
+            <button type="button" class="btn btn-sm btn-outline-secondary" (click)="loadCard()">
+              <i class="bi bi-arrow-clockwise"></i>
+            </button>
+          </div>
+
+          @if (data.transactions.length === 0) {
+            <p class="text-muted small text-center py-4 mb-0">
+              Aún no tienes movimientos registrados. ¡Haz tu primera compra en BOBBA GO TL!
+            </p>
+          } @else {
+            <div class="list-group list-group-flush">
+              @for (tx of data.transactions; track tx.id_transaction) {
+                <div class="list-group-item px-0 py-2">
+                  <div class="d-flex justify-content-between align-items-start gap-2">
+                    <div>
+                      <span class="badge me-2" [ngClass]="txBadgeClass(tx.type)">{{ txLabel(tx.type) }}</span>
+                      <span class="small fw-medium">{{ tx.description }}</span>
+                      <div class="text-muted" style="font-size: 0.75rem;">
+                        {{ tx.created_at | date:'dd/MM/yyyy HH:mm' }}
+                      </div>
+                    </div>
+                    <span
+                      class="fw-bold small text-nowrap"
+                      [ngClass]="tx.points_delta >= 0 ? 'text-success' : 'text-danger'"
+                    >
+                      {{ tx.points_delta >= 0 ? '+' : '' }}{{ tx.points_delta }} pts
+                    </span>
+                  </div>
+                </div>
+              }
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  }
 </div>

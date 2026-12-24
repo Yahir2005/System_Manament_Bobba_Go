@@ -18,6 +18,7 @@ export interface Product {
   name: string;
   description: string | null;
   price: number;
+  points_cost?: number | null;
   image_url: string | null;
   status: ProductStatus;
   created_by: number;
@@ -32,6 +33,7 @@ export interface CreateProductDto {
   name: string;
   description?: string;
   price: number;
+  points_cost?: number | null;
   image_url?: string;
 }
 

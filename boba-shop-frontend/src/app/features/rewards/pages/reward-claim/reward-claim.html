@@ -1,35 +1,208 @@
-<div class="container my-5">
+<div class="container py-5">
   <div class="row justify-content-center">
-    <div class="col-12 col-md-7 col-lg-6">
-      <div class="card shadow-sm border-0 p-4">
-        <h4 class="card-title fw-bold mb-2">Canje de Recompensa (Cortesía #11)</h4>
-        <p class="text-muted small mb-4">
-          Selecciona la bebida o pastel que el cliente eligió como regalo al completar sus 10 sellos.
-        </p>
+    <div class="col-12 col-xl-10">
+      <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+        <div class="card-header bg-dark text-white py-3 px-4">
+          <h4 class="mb-0 fw-bold">
+            <i class="bi bi-gift-fill text-warning me-2"></i>Canje Seguro de Recompensas (FIFO)
+          </h4>
+          <small class="text-white-50">
+            Canje directo con código QR o verificación OTP de 6 dígitos por correo electrónico
+          </small>
+        </div>
 
-        <div *ngIf="successMessage()" class="alert alert-success">{{ successMessage() }}</div>
-        <div *ngIf="errorMessage()" class="alert alert-danger">{{ errorMessage() }}</div>
-
-        <form (ngSubmit)="onClaim()">
-          <div class="mb-3">
-            <label class="form-label fw-semibold">ID del Cliente</label>
-            <input type="number" class="form-control" [(ngModel)]="customerId" name="customerId" required placeholder="Ej. 1">
+        <div class="card-body p-4">
+          <!-- Selector QR vs Correo -->
+          <div class="btn-group w-100 mb-4" role="group">
+            <button
+              type="button"
+              class="btn"
+              [ngClass]="searchMode() === 'qr' ? 'btn-dark' : 'btn-outline-dark'"
+              (click)="setMode('qr')"
+            >
+              <i class="bi bi-qr-code-scan me-1"></i>Identificar por QR (Directo)
+            </button>
+            <button
+              type="button"
+              class="btn"
+              [ngClass]="searchMode() === 'email' ? 'btn-dark' : 'btn-outline-dark'"
+              (click)="setMode('email')"
+            >
+              <i class="bi bi-shield-lock me-1"></i>Identificar por Correo (Requiere OTP)
+            </button>
           </div>
 
-          <div class="mb-4">
-            <label class="form-label fw-semibold">Producto de Cortesía</label>
-            <select class="form-select" [(ngModel)]="selectedProductId" name="selectedProductId" required>
-              <option [ngValue]="null" disabled>Elige el producto gratis</option>
-              <option *ngFor="let opt of rewardOptions()" [ngValue]="opt.id_product">
-                {{ opt.name }} ({{ opt.category_name }})
-              </option>
-            </select>
-          </div>
+          <!-- Búsqueda del cliente -->
+          <form (ngSubmit)="onLookup()" class="mb-4">
+            <div class="input-group input-group-lg">
+              <input
+                [type]="searchMode() === 'email' ? 'email' : 'text'"
+                name="identifier"
+                class="form-control"
+                [ngModel]="identifier()"
+                (ngModelChange)="identifier.set($event)"
+                [placeholder]="searchMode() === 'qr' ? 'Escanea o pega el QR del cliente...' : 'cliente@correo.com'"
+                required
+              />
+              <button type="submit" class="btn btn-dark px-4" [disabled]="isSearching()">
+                @if (isSearching()) {
+                  <span class="spinner-border spinner-border-sm"></span>
+                } @else {
+                  <i class="bi bi-search me-1"></i>Buscar Cliente
+                }
+              </button>
+            </div>
+          </form>
 
-          <button type="submit" class="btn btn-success w-100 py-2 fw-semibold" [disabled]="!customerId() || !selectedProductId()">
-            <i class="bi bi-gift me-2"></i>Entregar Recompensa
-          </button>
-        </form>
+          @if (errorMessage()) {
+            <div class="alert alert-danger py-2 small" role="alert">
+              <i class="bi bi-exclamation-circle-fill me-2"></i>{{ errorMessage() }}
+            </div>
+          }
+
+          @if (claimResult(); as res) {
+            <div class="alert alert-success border-0 shadow-sm rounded-3 mb-4">
+              <div class="fw-bold fs-6">
+                <i class="bi bi-check-circle-fill me-2"></i>{{ res.message }}
+              </div>
+              <div class="small mt-1">
+                Descontados: <strong>{{ res.points_spent }} pts</strong> ·
+                Saldo restante: <strong>{{ res.available_points }} pts</strong> ·
+                Método: <strong>{{ res.verification_method === 'qr' ? 'QR Directo' : 'OTP Correo' }}</strong>
+              </div>
+            </div>
+          }
+
+          @if (customer(); as c) {
+            <!-- Resumen del cliente -->
+            <div class="bg-light border rounded-4 p-3 mb-4 d-flex justify-content-between align-items-center flex-wrap gap-3">
+              <div>
+                <div class="fw-bold fs-5">{{ c.name }}</div>
+                <div class="small text-muted">{{ c.email }} · Nivel {{ c.tier.name }}</div>
+              </div>
+              <div class="text-end">
+                <div class="small text-muted">Puntos Disponibles</div>
+                <div class="fs-3 fw-bold text-success">{{ c.available_points }} pts</div>
+              </div>
+            </div>
+
+            <!-- Selección de premio -->
+            <h5 class="fw-bold mb-3">1. Selecciona un Premio o Producto Canjeable</h5>
+            <div class="row g-3 mb-4">
+              @for (reward of fixedRewards(); track reward.id_reward) {
+                <div class="col-md-6 col-lg-4">
+                  <button
+                    type="button"
+                    class="reward-tile w-100 text-start p-3 rounded-3 border"
+                    [class.selected]="selectedKind() === 'reward' && selectedId() === reward.id_reward"
+                    [disabled]="c.available_points < reward.points_cost"
+                    (click)="selectItem('reward', reward.id_reward)"
+                  >
+                    <div class="d-flex justify-content-between align-items-start gap-2">
+                      <span class="fw-bold">{{ reward.name }}</span>
+                      <span class="badge bg-dark">{{ reward.points_cost }} pts</span>
+                    </div>
+                    <div class="small text-muted mt-1">{{ reward.description }}</div>
+                  </button>
+                </div>
+              }
+
+              @for (prod of productRewards(); track prod.id_product) {
+                <div class="col-md-6 col-lg-4">
+                  <button
+                    type="button"
+                    class="reward-tile w-100 text-start p-3 rounded-3 border"
+                    [class.selected]="selectedKind() === 'product' && selectedId() === prod.id_product"
+                    [disabled]="c.available_points < prod.points_cost"
+                    (click)="selectItem('product', prod.id_product)"
+                  >
+                    <div class="d-flex justify-content-between align-items-start gap-2">
+                      <span class="fw-bold">{{ prod.name }}</span>
+                      <span class="badge bg-primary">{{ prod.points_cost }} pts</span>
+                    </div>
+                    <div class="small text-muted mt-1">Menú · {{ prod.category_name }}</div>
+                  </button>
+                </div>
+              }
+            </div>
+
+            <!-- Flujo de confirmación (QR directo vs OTP por correo) -->
+            @if (selectedId() && canAffordSelected()) {
+              <div class="border rounded-4 p-4 bg-white shadow-sm">
+                <h5 class="fw-bold mb-3">2. Autorizar Canje ({{ selectedCost() }} puntos)</h5>
+
+                @if (searchMode() === 'email') {
+                  <div class="mb-3">
+                    <button
+                      type="button"
+                      class="btn btn-outline-dark fw-semibold"
+                      (click)="onRequestOtp()"
+                      [disabled]="isSendingOtp() || otpCooldown() > 0"
+                    >
+                      @if (isSendingOtp()) {
+                        <span class="spinner-border spinner-border-sm me-2"></span>Enviando código...
+                      } @else if (otpCooldown() > 0) {
+                        <i class="bi bi-hourglass-split me-2"></i>Reenviar código OTP en {{ otpCooldown() }}s
+                      } @else {
+                        <i class="bi bi-envelope-paper-fill me-2"></i>Enviar código OTP al correo del cliente
+                      }
+                    </button>
+                  </div>
+
+                  @if (otpMessage()) {
+                    <div class="alert alert-info py-2 small">{{ otpMessage() }}</div>
+                  }
+
+                  @if (otpSent()) {
+                    <div class="row g-3 align-items-end">
+                      <div class="col-md-6">
+                        <label for="otpInput" class="form-label fw-semibold">Código OTP de 6 dígitos</label>
+                        <input
+                          id="otpInput"
+                          type="text"
+                          maxlength="6"
+                          class="form-control form-control-lg text-center fw-bold letter-spacing"
+                          [ngModel]="otpCode()"
+                          (ngModelChange)="otpCode.set($event)"
+                          placeholder="000000"
+                        />
+                      </div>
+                      <div class="col-md-6 d-grid">
+                        <button
+                          type="button"
+                          class="btn btn-success btn-lg fw-bold"
+                          (click)="onClaim()"
+                          [disabled]="isClaiming() || otpCode().trim().length !== 6"
+                        >
+                          @if (isClaiming()) {
+                            <span class="spinner-border spinner-border-sm me-2"></span>Validando...
+                          } @else {
+                            <i class="bi bi-check2-circle me-2"></i>Confirmar Canje con OTP
+                          }
+                        </button>
+                      </div>
+                    </div>
+                  }
+                } @else {
+                  <div class="d-grid">
+                    <button
+                      type="button"
+                      class="btn btn-success btn-lg fw-bold"
+                      (click)="onClaim()"
+                      [disabled]="isClaiming()"
+                    >
+                      @if (isClaiming()) {
+                        <span class="spinner-border spinner-border-sm me-2"></span>Procesando canje...
+                      } @else {
+                        <i class="bi bi-check2-circle me-2"></i>Autorizar Canje Directo (QR)
+                      }
+                    </button>
+                  </div>
+                }
+              </div>
+            }
+          }
+        </div>
       </div>
     </div>
   </div>

@@ -1,54 +1,127 @@
-<nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm">
+<nav class="navbar navbar-expand-lg navbar-light japandi-navbar sticky-top">
   <div class="container">
-    <a class="navbar-brand fw-bold text-primary d-flex align-items-center" routerLink="/menu">
-      <i class="bi bi-cup-straw me-2 fs-4"></i>Bobba Go!
+    <a class="navbar-brand d-flex align-items-center gap-2" routerLink="/menu">
+      <img
+        src="/images/bobba-go-tl-logo.jpg"
+        alt="BOBBA GO TL"
+        class="navbar-logo-img"
+      />
+      <span class="navbar-brand-text">BOBBA GO TL</span>
     </a>
-    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+
+    <button
+      class="navbar-toggler border-0"
+      type="button"
+      data-bs-toggle="collapse"
+      data-bs-target="#navMenu"
+      aria-label="Abrir navegación"
+    >
       <span class="navbar-toggler-icon"></span>
     </button>
 
     <div class="collapse navbar-collapse" id="navMenu">
-      <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+      <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-3 gap-lg-1">
         <li class="nav-item">
           <a class="nav-link" routerLink="/menu" routerLinkActive="active">Menú</a>
         </li>
-        <!-- Enlaces operativos (visibles si hay sesión) -->
-        <ng-container *ngIf="currentUser">
+
+        <!-- Invitados (no autenticados): pestaña Programa de Lealtad -->
+        @if (!isLoggedIn()) {
+          <li class="nav-item">
+            <a class="nav-link nav-link-loyalty" routerLink="/lealtad/info" routerLinkActive="active">
+              <i class="bi bi-stars me-1"></i>Programa de Lealtad
+            </a>
+          </li>
+        }
+
+        <!-- Clientes autenticados: Mi Tarjeta con puntos y nivel -->
+        @if (isClient()) {
+          <li class="nav-item">
+            <a
+              class="nav-link nav-link-loyalty d-flex align-items-center gap-2"
+              routerLink="/loyalty/my-card"
+              routerLinkActive="active"
+            >
+              <i class="bi bi-credit-card-2-front"></i>
+              <span>Mi Tarjeta</span>
+              @if (clientPoints() !== null) {
+                <span class="badge nav-points-badge">{{ clientPoints() }} pts</span>
+              }
+              @if (clientTierName()) {
+                <span class="badge nav-tier-badge">{{ clientTierName() }}</span>
+              }
+            </a>
+          </li>
+        }
+
+        <!-- Enlaces operativos para Personal (Admin y Empleados) -->
+        @if (isStaff()) {
           <li class="nav-item">
             <a class="nav-link" routerLink="/products" routerLinkActive="active">Productos</a>
           </li>
           <li class="nav-item">
-            <a class="nav-link" routerLink="/loyalty/scan" routerLinkActive="active">Escanear QR</a>
+            <a class="nav-link" routerLink="/loyalty/scan" routerLinkActive="active">
+              <i class="bi bi-qr-code-scan me-1"></i>Sumar Puntos
+            </a>
           </li>
           <li class="nav-item">
-            <a class="nav-link" routerLink="/rewards/claim" routerLinkActive="active">Canjes</a>
+            <a class="nav-link" routerLink="/rewards/claim" routerLinkActive="active">
+              <i class="bi bi-gift me-1"></i>Canjes
+            </a>
           </li>
+
           <!-- Enlaces exclusivos de Administrador -->
-          <li class="nav-item" *ngIf="currentUser?.role?.name === 'administrator'">
-            <a class="nav-link text-warning fw-semibold" routerLink="/products/approvals" routerLinkActive="active">
-              <i class="bi bi-shield-check me-1"></i>Aprobaciones
-            </a>
-          </li>
-          <li class="nav-item" *ngIf="currentUser?.role?.name === 'administrator'">
-            <a class="nav-link text-info fw-semibold" routerLink="/categories/new" routerLinkActive="active">
-              <i class="bi bi-tags me-1"></i>Categorías
-            </a>
-          </li>
-        </ng-container>
+          @if (isAdmin()) {
+            <li class="nav-item">
+              <a class="nav-link" routerLink="/products/approvals" routerLinkActive="active">
+                <i class="bi bi-shield-check me-1"></i>Aprobaciones
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" routerLink="/categories/new" routerLinkActive="active">
+                <i class="bi bi-tags me-1"></i>Categorías
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" routerLink="/users" routerLinkActive="active">
+                <i class="bi bi-people-fill me-1"></i>Empleados
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link nav-link-loyalty" routerLink="/admin/loyalty" routerLinkActive="active">
+                <i class="bi bi-sliders me-1"></i>Lealtad
+              </a>
+            </li>
+          }
+        }
       </ul>
 
-      <!-- Botón de acceso / cierre de sesión -->
-      <div class="d-flex align-items-center gap-3">
-        <div *ngIf="!currentUser">
-          <a routerLink="/auth/login" class="btn btn-outline-light btn-sm">Acceso Personal</a>
-        </div>
-        <div *ngIf="currentUser" class="d-flex align-items-center gap-2 text-light">
-          <i class="bi bi-person-circle fs-5 text-primary"></i>
-          <span class="small">{{ currentUser?.name }} ({{ currentUser?.role?.name || 'Empleado' }})</span>
-          <button (click)="logout()" class="btn btn-outline-danger btn-sm ms-2">
-            <i class="bi bi-box-arrow-right me-1"></i>Salir
-          </button>
-        </div>
+      <!-- Botones de acceso / cierre de sesión -->
+      <div class="d-flex align-items-center gap-2 flex-wrap">
+        @if (!isLoggedIn()) {
+          <a routerLink="/cliente/login" class="btn btn-outline-dark btn-sm px-3">
+            Iniciar Sesión
+          </a>
+          <a routerLink="/cliente/registro" class="btn btn-primary btn-sm px-3">
+            Crear Cuenta
+          </a>
+          <a routerLink="/auth/login" class="btn btn-link btn-sm text-decoration-none staff-link">
+            Acceso Personal
+          </a>
+        } @else {
+          <div class="d-flex align-items-center gap-2">
+            <span class="user-pill small d-inline-flex align-items-center gap-1">
+              <i class="bi bi-person-circle fs-6"></i>
+              <span>{{ currentUser()?.name }}</span>
+              @if (isStaff()) {
+                <span class="opacity-75">({{ currentUser()?.role?.name || 'Personal' }})</span>
+              }
+            </span>
+            <button (click)="logout()" class="btn btn-outline-dark btn-sm px-3">
+              <i class="bi bi-box-arrow-right me-1"></i>Salir
+            </button>
+          </div>
+        }
       </div>
     </div>
   </div>

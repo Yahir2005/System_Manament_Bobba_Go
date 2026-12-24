@@ -1,0 +1,29 @@
+@if (visibleBanners().length > 0) {
+  <div class="promo-banner-stack">
+    @for (banner of visibleBanners(); track banner.id_banner) {
+      <div class="promo-banner" [ngClass]="'variant-' + banner.style_variant">
+        <div class="container d-flex align-items-center justify-content-between gap-3 py-2">
+          <div class="d-flex align-items-center gap-2 flex-wrap">
+            <span class="banner-pill">
+              <i class="bi bi-megaphone-fill me-1"></i>{{ banner.title }}
+            </span>
+            <span class="banner-message small">{{ banner.message }}</span>
+            @if (!isLoggedIn() && banner.target_audience === 'guests') {
+              <a routerLink="/cliente/registro" class="btn btn-sm btn-light fw-semibold py-0 px-2 ms-1">
+                Crear Cuenta
+              </a>
+            }
+          </div>
+          <button
+            type="button"
+            class="btn-close-banner"
+            aria-label="Cerrar anuncio"
+            (click)="dismiss(banner.id_banner)"
+          >
+            <i class="bi bi-x-lg"></i>
+          </button>
+        </div>
+      </div>
+    }
+  </div>
+}
